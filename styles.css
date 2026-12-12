@@ -1,0 +1,145 @@
+/* Standalone browser theme tokens when opened directly outside Antigravity */
+:root {
+  --background: #0b1120;
+  --content: #0f172a;
+  --card: rgba(15, 23, 42, 0.88);
+  --sidebar: #111827;
+  --border: rgba(148, 163, 184, 0.24);
+  --card-border: rgba(148, 163, 184, 0.24);
+  --foreground: #f8fafc;
+  --muted-foreground: #94a3b8;
+  --placeholder: #64748b;
+  --primary: #f59e0b;
+  --primary-foreground: #0f172a;
+  --secondary: rgba(30, 41, 59, 0.86);
+  --secondary-foreground: #e2e8f0;
+  --accent: #38bdf8;
+}
+
+html.light {
+  --background: #eef3f8;
+  --content: #f1f5f9;
+  --card: rgba(255, 255, 255, 0.88);
+  --sidebar: #ffffff;
+  --border: rgba(15, 23, 42, 0.14);
+  --card-border: rgba(15, 23, 42, 0.14);
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --placeholder: #94a3b8;
+  --primary: #d97706;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(241, 245, 249, 0.90);
+  --secondary-foreground: #0f172a;
+  --accent: #0284c7;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 3D Spatial Glassmorphism, Tactile Bevels & Photographic Framing */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.38); border-radius: 3px; }
+canvas { touch-action: none; }
+
+.glass-3d {
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, rgba(255, 255, 255, 0.22));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 18px 38px -10px rgba(0, 0, 0, 0.45),
+    0 6px 14px -3px rgba(0, 0, 0, 0.25);
+}
+
+.glass-3d-accent {
+  background: color-mix(in srgb, var(--card) 84%, transparent);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 72%, rgba(255, 255, 255, 0.28));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 22px 44px -10px rgba(0, 0, 0, 0.52),
+    0 6px 16px -2px rgba(0, 0, 0, 0.30);
+}
+
+.well-3d {
+  background: color-mix(in srgb, var(--background) 74%, transparent);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn-3d {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--secondary) 92%, rgba(255, 255, 255, 0.12)) 0%,
+    var(--secondary) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--border) 90%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 2px 5px rgba(0, 0, 0, 0.24),
+    0 1px 1px rgba(0, 0, 0, 0.16);
+  transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.btn-3d:hover {
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--border));
+}
+.btn-3d:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.btn-3d-active {
+  border-color: var(--primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent),
+    0 3px 8px rgba(0, 0, 0, 0.26);
+}
+
+.btn-3d-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 86%, #ffffff) 0%,
+    var(--primary) 55%,
+    color-mix(in srgb, var(--primary) 84%, #000000) 100%
+  );
+  color: var(--primary-foreground);
+  border: 1px solid color-mix(in srgb, var(--primary) 75%, rgba(255, 255, 255, 0.35));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 4px 10px -1px color-mix(in srgb, var(--primary) 42%, rgba(0, 0, 0, 0.35)),
+    0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-3d-primary:hover {
+  filter: brightness(1.06);
+}
+.btn-3d-primary:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.30);
+}
+
+.photo-lens-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 20px -4px rgba(0, 0, 0, 0.45);
+}
+.photo-lens-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%, rgba(0, 0, 0, 0.22) 100%);
+}
