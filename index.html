@@ -174,7 +174,7 @@ header h1 {font-size:18px!important}
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button id="walkPhotosToggleBtn" type="button" title="Toggle 3D Book Photos Along Streets" class="btn-3d-primary px-2 py-0.5 rounded-md text-[11px] font-bold">
-            3D Photos: On
+            3D Photos: Off
           </button>
           <button id="walkExitHudBtn" type="button" class="btn-3d px-2 py-0.5 rounded-md text-[11px] font-bold text-[var(--foreground)]">
             Aerial ✕
@@ -525,7 +525,7 @@ header h1 {font-size:18px!important}
 
         <label class="well-3d flex items-center justify-between p-2 rounded-lg cursor-pointer">
           <span>3D Book Photos Along Streets</span>
-          <input id="layerStreetPhotos" type="checkbox" checked class="accent-[var(--primary)]" />
+          <input id="layerStreetPhotos" type="checkbox" class="accent-[var(--primary)]" />
         </label>
 
         <label class="well-3d flex items-center justify-between p-2 rounded-lg cursor-pointer">
@@ -565,8 +565,8 @@ header h1 {font-size:18px!important}
   <script src="src/blender_baked_assets.js"></script>
   <script src="src/geography.js"></script>
   <script src="src/blender_meshes.js"></script>
-  <script src="src/renderer.js?v=5b79f63"></script>
-  <script src="src/ui.js?v=chapters2"></script>
+  <script src="src/renderer.js?v=walk3"></script>
+  <script src="src/ui.js?v=walk3"></script>
 <script>
 const optionsPanel = document.getElementById('mapSettings');
 document.addEventListener('pointerdown', e => {
