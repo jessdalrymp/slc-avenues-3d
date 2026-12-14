@@ -10,7 +10,7 @@
 body {height:100dvh!important}
 header.glass-3d {z-index:35; background:#142c30f5; color:#fff; flex-wrap:nowrap}
 header h1 {font: bold 21px Georgia,serif!important}
-#eraBadge {max-width:26vw;color:#cddcd8}
+#eraBadge {max-width:22vw;color:#cddcd8}
 #actions {flex-shrink:0}
 #actions button, #actions summary {min-height:36px;cursor:pointer}
 #actions summary {line-height:34px}
@@ -23,7 +23,7 @@ header h1 {font: bold 21px Georgia,serif!important}
 #yearSlider {height:24px}
 main>div:has(>#zoomInBtn){bottom:108px}
 #navHintText {color:white}
-@media(max-width:1199px){header>div:first-child>div:nth-child(2){display:none}}
+@media(max-width:1249px){header>div:first-child>div:nth-child(2){display:none}}
 @media(max-width:850px){
 header.glass-3d{flex-wrap:wrap;gap:4px;padding:6px 8px}
 #actions {width:100%;justify-content:space-between;gap:2px}
@@ -32,6 +32,8 @@ header.glass-3d{flex-wrap:wrap;gap:4px;padding:6px 8px}
 header h1 {font-size:18px!important}
 #housePopupCard,#inspectorPanel{top:101px;max-height:calc(100dvh - 210px)}
 #houseSearchInput {font-size:16px}
+#housePopupCard,#inspectorPanel {max-height:calc(100dvh - 216px)}
+#actions>button,#actions summary{white-space:nowrap}
 #reset1847Btn {display:none}
 }
 @media(max-width:380px){#actions>button,#actions summary{font-size:10px;padding:0 3px}}
@@ -136,7 +138,7 @@ header h1 {font-size:18px!important}
     <!-- Top-left Navigation Hint & Era Heatmap Legend -->
     <div class="absolute top-[4.1rem] left-3 z-10 space-y-2 pointer-events-none max-w-md hidden sm:block">
       <div id="navHintText" class="glass-3d px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)]">
-        Drag to rotate · Shift + drag to pan · Scroll to zoom to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>
+        Drag to rotate · Shift + drag to pan · Scroll to zoom
       </div>
 
       <div id="eraColorLegend" class="hidden glass-3d px-2.5 py-2 rounded-lg text-xs space-y-1">
@@ -564,7 +566,7 @@ header h1 {font-size:18px!important}
   <script src="src/geography.js"></script>
   <script src="src/blender_meshes.js"></script>
   <script src="src/renderer.js?v=5b79f63"></script>
-  <script src="src/ui.js?v=b39c491"></script>
+  <script src="src/ui.js?v=chapters2"></script>
 <script>
 const optionsPanel = document.getElementById('mapSettings');
 document.addEventListener('pointerdown', e => {
