@@ -289,7 +289,7 @@
         return;
       }
 
-      float grow = clamp((uCurrentYear - yrStart) / 2.4, 0.0, 1.0);
+      float grow = clamp((uCurrentYear - yrStart + 0.75) / 2.4, 0.0, 1.0);
       grow = 1.0 - pow(1.0 - grow, 3.0);
       float fadeOut = yrEnd < 9000.0 ? 1.0 - clamp((uCurrentYear - yrEnd) / 1.2, 0.0, 1.0) : 1.0;
       float scale = grow * fadeOut;
@@ -550,8 +550,8 @@
 
       vec3 valleyEarth = vec3(0.66, 0.61, 0.50);
       vec3 dryBench = vec3(0.70, 0.62, 0.47);
-      vec3 irrigatedLawn = vec3(0.32, 0.49, 0.27);
-      vec3 lushClover = vec3(0.25, 0.43, 0.22);
+      vec3 irrigatedLawn = vec3(0.35, 0.43, 0.25);
+      vec3 lushClover = vec3(0.23, 0.35, 0.20);
       vec3 canyonGreen = vec3(0.21, 0.41, 0.23);
       vec3 cemeteryGreen = vec3(0.29, 0.50, 0.29);
       vec3 parkGreen = vec3(0.27, 0.52, 0.28);
@@ -562,23 +562,23 @@
 
       vec3 lawnTex = mix(irrigatedLawn, lushClover, macroGrain * 0.65 + (microGrain - 0.5) * 0.35 * microFade);
       vec3 baseCol = mix(valleyEarth, dryBench, clamp((elevFt - 4340.0) / 320.0, 0.0, 1.0));
-      baseCol *= (0.91 + 0.18 * macroGrain + (microGrain - 0.5) * 0.10 * microFade);
+      baseCol *= (0.82 + 0.30 * macroGrain + 0.09 * tnoise(vWorldPos.xz * 0.095) + (microGrain - 0.5) * 0.10 * microFade);
       baseCol = mix(baseCol, foothillSage * (0.88 + 0.24 * macroGrain), smoothstep(4820.0, 5280.0, elevFt));
       baseCol = mix(baseCol, wasatchQuartz * (0.88 + 0.22 * macroGrain), smoothstep(5580.0, 6100.0, elevFt));
 
-      if (platMask < -0.5) {
+      if (platMask < 0.0) {
         float downtownGreen = smoothstep(1848.0, 1885.0, uCurrentYear) * 0.68;
-        baseCol = mix(baseCol, lawnTex, downtownGreen);
-      } else if (platMask > 0.5) {
+        baseCol = mix(baseCol, lawnTex, downtownGreen * smoothstep(0.0, 1.0, -platMask));
+      } else if (platMask > 0.0) {
         float maxGreenElev = 4460.0 + smoothstep(1879.0, 1930.0, uCurrentYear) * 440.0
                            + smoothstep(1948.0, 1980.0, uCurrentYear) * 260.0;
         float benchGreen = smoothstep(1865.0, 1915.0, uCurrentYear) *
                            (1.0 - smoothstep(maxGreenElev - 80.0, maxGreenElev + 70.0, elevFt));
-        baseCol = mix(baseCol, lawnTex, benchGreen * 0.74);
+        baseCol = mix(baseCol, lawnTex, benchGreen * (0.52 + 0.32 * macroGrain) * smoothstep(0.0, 1.0, platMask));
       }
 
       if (zone > 0.5 && zone < 1.5) {
-        baseCol = mix(baseCol, canyonGreen * (0.86 + 0.28 * macroGrain), 0.84);
+        baseCol = mix(baseCol, canyonGreen * (0.86 + 0.28 * macroGrain), 0.79 * smoothstep(0.50, 0.98, zone));
       } else if (zone > 1.5 && zone < 2.5) {
         float cemFactor = smoothstep(1848.0, 1875.0, uCurrentYear);
         baseCol = mix(baseCol, cemeteryGreen * (0.90 + 0.20 * macroGrain), 0.80 * cemFactor);
@@ -658,7 +658,7 @@
                + sunCol * ggxSpec;
       if (uAtmosphere == 2) lit *= 0.52;
 
-      float fog = smoothstep(95.0, 275.0, dist);
+      float fog = smoothstep(48.0, 238.0, dist);
       lit = mix(lit, uFogColor, fog * 0.76);
 
       gl_FragColor = vec4(acesTerrain(lit), 1.0);
@@ -695,7 +695,7 @@
         return;
       }
 
-      float growIn = clamp((uCurrentYear - yrStart) / max(0.15, uRiseDuration), 0.0, 1.0);
+      float growIn = clamp((uCurrentYear - yrStart + 0.75) / max(0.15, uRiseDuration), 0.0, 1.0);
       float easedIn = 1.0 - pow(1.0 - growIn, 3.0);
       float fadeOut = yrEnd < 9000.0 ? 1.0 - clamp((uCurrentYear - yrEnd) / 1.4, 0.0, 1.0) : 1.0;
       float scaleY = easedIn * fadeOut;
@@ -1556,7 +1556,7 @@
         }
       }
 
-      float fog = smoothstep(95.0, 275.0, dist);
+      float fog = smoothstep(48.0, 238.0, dist);
       lit = mix(lit, uFogColor, fog * 0.74);
 
       gl_FragColor = vec4(acesObj(lit), 1.0);
@@ -2186,7 +2186,7 @@
 
       if (uAtmosphere == 2) lit *= 0.76;
 
-      float fog = smoothstep(95.0, 275.0, dist);
+      float fog = smoothstep(48.0, 238.0, dist);
       lit = mix(lit, uFogColor, fog * 0.74);
       gl_FragColor = vec4(acesTree(lit), 1.0);
     }
@@ -2428,7 +2428,7 @@
         sharpCol = mix(sharpCol, sCurve, 0.11);
         float lum = dot(sharpCol, vec3(0.2126, 0.7152, 0.0722));
         float sat = max(sharpCol.r, max(sharpCol.g, sharpCol.b)) - min(sharpCol.r, min(sharpCol.g, sharpCol.b));
-        sharpCol = lum + (sharpCol - lum) * (1.0 + 0.07 * (1.0 - sat));
+        sharpCol = lum + (sharpCol - lum) * (0.97 - 0.12 * sat);
       }
 
       vec2 vigUV = vUV - 0.5;
@@ -2493,12 +2493,12 @@
       colorMode: 0,
       atmosphere: 0,
       shadingMode: 0,
-      renderQuality: 2, // 2 = Ultra Photoreal (Supersampled SSAA + CAS + Bloom), 1 = High HD, 0 = Standard Fast
+      renderQuality: window.innerWidth < 760 ? 0 : 1, // 2 = Ultra Photoreal (Supersampled SSAA + CAS + Bloom), 1 = High HD, 0 = Standard Fast
       hideProceduralForGlb: false,
       showBuildings: true,
       showTrees: true,
       showWaterTransit: true,
-      showContours: true,
+      showContours: false,
       showPlatOverlay: false,
       showLabels: true,
       showHousePins: false,
@@ -2737,7 +2737,7 @@
         if (Geo.isInsideCanyon(east, north)) zone = 1.0;
         else if (Geo.isInsideCemetery(east, north)) zone = 2.0;
         else if (Geo.isInsidePark(east, north)) zone = 3.0;
-        else if (north > 75) zone = 4.0;
+        // Unzoned slopes use the base terrain, avoiding false park bands.
 
         let platMask = 0.0;
         if (north >= 0.0 && north <= 75.5 && Geo.isBuildableAvenuesPoint(east, north, Math.max(1, Math.round(north / 4.125)))) {
@@ -4377,6 +4377,8 @@
     }, { passive: false });
 
     surface.addEventListener('touchstart', function (e) {
+      self.state.followTrolley = false;
+      if (e.touches.length > 1) movedDist = Infinity;
       if (e.touches.length === 1) { lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; movedDist = 0; }
       prevTouches = Array.from(e.touches).map(function (t) { return { x: t.clientX, y: t.clientY }; });
     }, { passive: true });
@@ -4414,7 +4416,9 @@
       prevTouches = Array.from(e.touches).map(function (t) { return { x: t.clientX, y: t.clientY }; });
     }, { passive: false });
 
+    surface.addEventListener('touchcancel', function () { movedDist = Infinity; prevTouches = []; });
     surface.addEventListener('touchend', function (e) {
+      if (e.cancelable) e.preventDefault(); // Suppress synthesized mouse clicks.
       if (e.touches.length === 0 && movedDist < 8) self._handleClick(lastX, lastY);
       prevTouches = Array.from(e.touches).map(function (t) { return { x: t.clientX, y: t.clientY }; });
     });
@@ -5239,8 +5243,8 @@
 
       const PO = this.postLocs;
       const q = this.state.renderQuality;
-      const sharp = q >= 2 ? 0.74 : 0.52;
-      const bloomAmt = shadingMode >= 2 ? 0.06 : (atm === 2 ? 0.28 : atm === 1 ? 0.22 : 0.12);
+      const sharp = q >= 2 ? 0.42 : 0.24;
+      const bloomAmt = shadingMode >= 2 ? 0.06 : (atm === 2 ? 0.28 : atm === 1 ? 0.14 : 0.0);
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.postColorTex);
@@ -5458,7 +5462,7 @@
           if (!(box.x1 < ob.x0 || box.x0 > ob.x1 || box.y1 < ob.y0 || box.y0 > ob.y1)) { collides = true; break; }
         }
       }
-      item.showFullText = isFocus || (!collides && item.depth < 145);
+      item.showFullText = isFocus || (!collides && item.depth < 145 && occupiedBoxes.length < Math.max(2, Math.floor(w * h / 160000)) && box.x0 > 4 && box.x1 < w - 4 && box.y0 > 75 && box.y1 < h - 104);
       if (item.showFullText) occupiedBoxes.push(box);
     }, this);
 
