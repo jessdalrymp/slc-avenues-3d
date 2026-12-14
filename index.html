@@ -6,6 +6,36 @@
   <title>The Avenues · Salt Lake City 3D Historical Build (1847–2026)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
+<style>
+body {height:100dvh!important}
+header.glass-3d {z-index:35; background:#142c30f5; color:#fff; flex-wrap:nowrap}
+header h1 {font: bold 21px Georgia,serif!important}
+#eraBadge {max-width:26vw;color:#cddcd8}
+#actions {flex-shrink:0}
+#actions button, #actions summary {min-height:36px;cursor:pointer}
+#actions summary {line-height:34px}
+#mapSettings>div {position:absolute;right:0;top:100%;width:min(315px,94vw);background:#142c30;padding:14px;border-radius:10px;max-height:60dvh;overflow:auto}
+#mapSettings label {justify-content:space-between;margin-bottom:10px;color:white}
+#mapSettings label span {display:inline}
+#mapSettings select {max-width:72%;min-height:36px}
+#inspectorPanel {bottom:106px}
+#eraStrip button {min-height:30px}
+#yearSlider {height:24px}
+main>div:has(>#zoomInBtn){bottom:108px}
+#navHintText {color:white}
+@media(max-width:1199px){header>div:first-child>div:nth-child(2){display:none}}
+@media(max-width:850px){
+header.glass-3d{flex-wrap:wrap;gap:4px;padding:6px 8px}
+#actions {width:100%;justify-content:space-between;gap:2px}
+#actions>button,#actions summary{padding:0 5px;font-size:11px}
+#eraBadge,#navHintText{display:none}
+header h1 {font-size:18px!important}
+#housePopupCard,#inspectorPanel{top:101px;max-height:calc(100dvh - 210px)}
+#houseSearchInput {font-size:16px}
+#reset1847Btn {display:none}
+}
+@media(max-width:380px){#actions>button,#actions summary{font-size:10px;padding:0 3px}}
+</style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen flex flex-col select-none">
 
@@ -23,7 +53,7 @@
         <div class="flex items-baseline gap-2">
           <span id="yearReadout" class="font-mono text-lg sm:text-xl font-extrabold text-[var(--primary)] tabular-nums" style="text-shadow: 0 1px 8px rgba(245,158,11,0.28);">2026</span>
           <div class="min-w-0">
-            <h1 class="text-xs sm:text-sm font-bold tracking-tight truncate">The Avenues · Salt Lake City 3D</h1>
+            <h1 class="text-xs sm:text-sm font-bold tracking-tight truncate">The Avenues</h1>
             <p id="eraBadge" class="text-xs text-[var(--muted-foreground)] truncate">Modern Living Heritage &amp; Urban Canopy</p>
           </div>
         </div>
@@ -34,7 +64,9 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+      <div id="actions" class="flex items-center gap-1.5 text-xs">
+        <button type="button" id="findHome" class="btn-3d rounded-md px-3 font-bold">Find a home</button>
+        <details id="mapSettings"><summary class="btn-3d rounded-md px-3">Map options</summary><div>
         <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
           <span class="hidden sm:inline">View</span>
           <select id="cameraPresetSelect" class="btn-3d px-2 py-1 rounded-md text-[var(--foreground)] text-xs cursor-pointer">
@@ -50,7 +82,7 @@
         <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
           <span class="hidden xl:inline">Shading</span>
           <select id="shadingModeSelect" title="Blender Viewport Shading Mode" class="btn-3d px-2 py-1 rounded-md text-[var(--foreground)] text-xs cursor-pointer">
-            <option value="0">EEVEE Photoreal PBR</option>
+            <option value="0">Daylight materials</option>
             <option value="1">Blender Material HDRI</option>
             <option value="2">Clay Cavity Maquette</option>
             <option value="3">Architectural Blueprint</option>
@@ -70,9 +102,9 @@
         <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
           <span class="hidden xl:inline">Quality</span>
           <select id="renderQualitySelect" title="Image Supersampling, CAS Sharpening &amp; Optical Bloom Quality" class="btn-3d px-2 py-1 rounded-md text-[var(--foreground)] text-xs cursor-pointer">
-            <option value="2" selected>Ultra Photoreal (SSAA)</option>
-            <option value="1">High HD (CAS + Bloom)</option>
-            <option value="0">Standard Fast</option>
+            <option value="2" selected>Ultra detail</option>
+            <option value="1">Balanced</option>
+            <option value="0">Fast</option>
           </select>
         </label>
 
@@ -90,6 +122,7 @@
           <span>Blender / .GLB</span>
         </button>
 
+        </div></details>
         <button id="walkModeBtn" type="button" class="btn-3d-primary px-2.5 py-1 rounded-md font-bold">
           Walk Streets
         </button>
@@ -103,7 +136,7 @@
     <!-- Top-left Navigation Hint & Era Heatmap Legend -->
     <div class="absolute top-[4.1rem] left-3 z-10 space-y-2 pointer-events-none max-w-md hidden sm:block">
       <div id="navHintText" class="glass-3d px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)]">
-        <span class="text-[var(--foreground)] font-semibold">Click any 3D house</span> to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>
+        Drag to rotate · Shift + drag to pan · Scroll to zoom to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>
       </div>
 
       <div id="eraColorLegend" class="hidden glass-3d px-2.5 py-2 rounded-lg text-xs space-y-1">
@@ -470,7 +503,7 @@
 
         <label class="well-3d flex items-center justify-between p-2 rounded-lg cursor-pointer">
           <span>50-ft / 200-ft Elevation Contours</span>
-          <input id="layerContours" type="checkbox" checked class="accent-[var(--primary)]" />
+          <input id="layerContours" type="checkbox" class="accent-[var(--primary)]" />
         </label>
 
         <label class="well-3d flex items-center justify-between p-2 rounded-lg cursor-pointer">
@@ -505,7 +538,7 @@
       <div class="flex items-center gap-2.5">
         <button id="playBtn" type="button" class="btn-3d-primary px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0">
           <span id="playIcon">▶</span>
-          <span id="playBtnLabel">Play Build</span>
+          <span id="playBtnLabel">Play history</span>
         </button>
 
         <button id="speedBtn" type="button" title="Playback Speed" class="btn-3d px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold shrink-0">
@@ -517,7 +550,7 @@
         </button>
 
         <div class="well-3d flex-1 flex items-center px-2.5 py-1 rounded-lg min-w-0">
-          <input id="yearSlider" type="range" min="1847" max="2026" step="0.25" value="2026" class="w-full accent-[var(--primary)] cursor-pointer" />
+          <input aria-label="Map year" id="yearSlider" type="range" min="1847" max="2026" step="0.25" value="2026" class="w-full accent-[var(--primary)] cursor-pointer" />
         </div>
       </div>
 
@@ -530,7 +563,14 @@
   <script src="src/blender_baked_assets.js"></script>
   <script src="src/geography.js"></script>
   <script src="src/blender_meshes.js"></script>
-  <script src="src/renderer.js"></script>
-  <script src="src/ui.js"></script>
+  <script src="src/renderer.js?v=5b79f63"></script>
+  <script src="src/ui.js?v=b39c491"></script>
+<script>
+const optionsPanel = document.getElementById('mapSettings');
+document.addEventListener('pointerdown', e => {
+  if (!optionsPanel.contains(e.target)) optionsPanel.open = false;
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') optionsPanel.open = false; });
+</script>
 </body>
 </html>
