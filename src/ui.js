@@ -10,11 +10,11 @@
   const CAMERA_PRESETS = {
     overview: {
       label: 'Avenues Panorama',
-      targetEast: 43,
-      targetNorth: 22,
-      yaw: -0.44,
-      pitch: 0.49,
-      distance: 104
+      targetEast: 46,
+      targetNorth: 18,
+      yaw: -0.23,
+      pitch: 0.66,
+      distance: window.innerWidth < 760 ? 52 : 65
     },
     trolleyCorridor: {
       label: '3rd & E Trolley Corridor',
@@ -81,7 +81,7 @@
     let guidedCameraOnPlay = true;
     let lastEraIdDuringPlay = null;
     let activeTab = 'story';
-    let panelOpen = window.innerWidth >= 768;
+    let panelOpen = false;
 
     // DOM Elements
     const elYearReadout = document.getElementById('yearReadout');
@@ -1329,7 +1329,7 @@
         updateWalkNearestPhotoHUD(renderer.state.currentYear);
       }
       if (elWalkModeBtn) {
-        elWalkModeBtn.textContent = walking ? 'Exit Walk (Aerial)' : 'Walk Streets';
+        elWalkModeBtn.textContent = walking ? 'Exit Walk' : 'Walk Streets';
         elWalkModeBtn.className = walking
           ? 'btn-3d btn-3d-active px-2.5 py-1 rounded-md font-bold text-[var(--primary)]'
           : 'btn-3d-primary px-2.5 py-1 rounded-md font-bold';
@@ -1337,7 +1337,7 @@
       if (elNavHintText) {
         elNavHintText.innerHTML = walking
           ? '<span class="text-[var(--primary)] font-bold">Street Walk + Book Photos:</span> W/A/S/D, Arrows, Scroll, or click street ahead · Click any 3D street photo for full story!'
-          : '<span class="text-[var(--foreground)] font-semibold">Click any 3D house</span> to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>';
+          : 'Drag to rotate · Shift + drag to pan · Scroll to zoom to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>';
       }
     };
 
@@ -1685,7 +1685,7 @@
             activeCount++;
           }
         }
-        elBuildingCount.textContent = activeCount.toLocaleString() + ' buildings';
+        elBuildingCount.textContent = activeCount.toLocaleString() + ' modeled buildings';
 
         if (yrInt < 1872) {
           elTransitStatus.textContent = 'Ox Wagon & Foot · Dry Bench';
@@ -1742,7 +1742,7 @@
         setTourAutoWalk(false);
       }
       isPlaying = nextPlaying;
-      elPlayBtnLabel.textContent = isPlaying ? 'Pause' : 'Play Build';
+      elPlayBtnLabel.textContent = isPlaying ? 'Pause' : 'Play history';
       elPlayIcon.textContent = isPlaying ? '❚❚' : '▶';
       if (isPlaying) {
         if (renderer.state.currentYear >= 2025.8) {
@@ -1813,6 +1813,7 @@
     });
 
     if (elRenderQuality) {
+      elRenderQuality.value = String(renderer.state.renderQuality);
       elRenderQuality.addEventListener('change', function (e) {
         const q = parseInt(e.target.value, 10);
         if (typeof renderer.setRenderQuality === 'function') {
@@ -1836,6 +1837,7 @@
     Object.keys(layerMap).forEach(function (domId) {
       const checkbox = document.getElementById(domId);
       if (!checkbox) return;
+      checkbox.checked = !!renderer.state[layerMap[domId]];
       checkbox.addEventListener('change', function (e) {
         renderer.state[layerMap[domId]] = e.target.checked;
         if (domId === 'layerStreetPhotos') syncStreetPhotosButtons();
@@ -1882,6 +1884,14 @@
       elTogglePanelBtn.textContent = panelOpen ? 'Hide Guide' : 'Open Guide';
     }
 
+    const findHome = document.getElementById('findHome');
+    if (findHome) findHome.addEventListener('click', function () {
+      setPlaying(false);
+      panelOpen = true;
+      syncPanelVisibility();
+      switchTab('houses');
+      elHouseSearch.focus({ preventScroll: true });
+    });
     elTogglePanelBtn.addEventListener('click', function () {
       panelOpen = !panelOpen;
       syncPanelVisibility();
@@ -1907,7 +1917,7 @@
     // Main 60-FPS Animation Loop
     let prevTime = performance.now();
     function tick(now) {
-      const dt = Math.min(0.1, (now - prevTime) * 0.001);
+      const dt = document.hidden ? 0 : Math.min(0.35, (now - prevTime) * 0.001);
       prevTime = now;
 
       if (isPlaying) {
