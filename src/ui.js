@@ -758,7 +758,7 @@
                 'Built ' + h.yr + ' · ' + h.stories + '-Story' +
                 (isBuilt ? '' : ' · Not yet built in ' + yr) +
               '</div>' +
-              '<h4 class="text-sm font-bold leading-snug text-[var(--foreground)]">' + h.addr + '</h4>' +
+              '<h4 class="text-sm font-bold leading-snug text-[var(--foreground)]">' + h.addr + '</h4>' + locationCaption(h) +
             '</div>' +
             '<div class="flex items-center gap-1 shrink-0">' +
               '<button id="flySelectedHouseBtn" type="button" class="btn-3d-primary px-2 py-1 rounded-md text-[11px] font-bold">' +
@@ -983,6 +983,12 @@
       }
     });
 
+    function locationCaption(h) {
+      const side = h.street === 'Canyon Road' ? '' :
+        ({W:'East', E:'West', S:'North', N:'South'})[h.orient] + ' side of ' + h.street + ' · ';
+      return '<div class="text-[11px] mt-1">' + side +
+        (h.estimatedLocation ? 'Estimated location' : 'Approximate placement from county address points') + '</div>';
+    }
     function openBuildingPopup(payload) {
       if (!elHousePopup || !elPopupBody || !elPopupFooter || !payload) return;
       // On narrow mobile screens, collapse the bottom drawer so the 3D house & popup card aren't overlapped
@@ -1044,7 +1050,7 @@
         elPopupBody.innerHTML =
           popupPhotoHtml +
           '<div>' +
-            '<h3 class="text-base font-extrabold text-[var(--foreground)] leading-tight">' + h.addr + '</h3>' +
+            '<h3 class="text-base font-extrabold text-[var(--foreground)] leading-tight">' + h.addr + '</h3>' + locationCaption(h) +
             '<div class="text-xs font-semibold text-[var(--primary)] mt-0.5">' + h.style + ' · ' + h.stories + '-Story</div>' +
             (pioneerHint ? '<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">' + pioneerHint + '</div>' : '') +
           '</div>' +
