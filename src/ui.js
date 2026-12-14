@@ -1337,7 +1337,7 @@
       }
       if (elNavHintText) {
         elNavHintText.innerHTML = walking
-          ? '<span class="text-[var(--primary)] font-bold">Street Walk + Book Photos:</span> W/A/S/D, Arrows, Scroll, or click street ahead · Click any 3D street photo for full story!'
+          ? 'Click the street to move · Drag to look around · Select a house for its story'
           : 'Drag to rotate · Shift + drag to pan · Scroll to zoom';
       }
     };
