@@ -494,10 +494,11 @@
       btn.dataset.eraId = era.id;
       btn.className =
         'era-pill btn-3d px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
-      btn.textContent = era.shortLabel;
+      const chapterYear = parseInt(era.shortLabel, 10);
+      btn.textContent = era.shortLabel.replace('1890s', '1890');
       btn.addEventListener('click', function () {
         setPlaying(false);
-        setYear(era.defaultYear, true);
+        setYear(chapterYear, true);
         if (!renderer.state.walkMode) {
           renderer.flyTo(era.camera);
         }
@@ -985,7 +986,7 @@
     function openBuildingPopup(payload) {
       if (!elHousePopup || !elPopupBody || !elPopupFooter || !payload) return;
       // On narrow mobile screens, collapse the bottom drawer so the 3D house & popup card aren't overlapped
-      if (window.innerWidth < 640 && panelOpen) {
+      if (window.innerWidth <= 850 && panelOpen) {
         panelOpen = false;
         syncPanelVisibility();
       }
@@ -1337,7 +1338,7 @@
       if (elNavHintText) {
         elNavHintText.innerHTML = walking
           ? '<span class="text-[var(--primary)] font-bold">Street Walk + Book Photos:</span> W/A/S/D, Arrows, Scroll, or click street ahead · Click any 3D street photo for full story!'
-          : 'Drag to rotate · Shift + drag to pan · Scroll to zoom to fly in &amp; see its book photo · Or click <span class="text-[var(--primary)] font-semibold">Walk Streets</span>';
+          : 'Drag to rotate · Shift + drag to pan · Scroll to zoom';
       }
     };
 
@@ -1887,6 +1888,7 @@
     const findHome = document.getElementById('findHome');
     if (findHome) findHome.addEventListener('click', function () {
       setPlaying(false);
+      closeBuildingPopup();
       panelOpen = true;
       syncPanelVisibility();
       switchTab('houses');
