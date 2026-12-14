@@ -2512,7 +2512,7 @@
       activeTourStopIdx: 0,
       hoveredTourStopIdx: -1,
       showTourRoute: true,
-      showStreetPhotos: true,
+      showStreetPhotos: false,
       followTrolley: false,
       walkMode: false,
       beacon: null
@@ -2579,7 +2579,7 @@
     this._buildTerrainBuffer();
     this._buildWorldBuffers();
     this._buildPhotoBatch();
-    this._initPhotoAtlas();
+    // The optional facade texture is allocated on first use.
     this._bindInteractions();
     this.resize();
   }
@@ -3736,7 +3736,7 @@
 
     if (!photos || photos.length === 0) return;
 
-    const maxGpuTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    const maxGpuTex = Math.min(this.cssWidth < 760 ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096);
     const scale = maxGpuTex >= 8192 ? 1.0 : (maxGpuTex >= 4096 ? 0.5 : 0.25);
     const atlasW = Math.round(8192 * scale);
     const atlasH = Math.round(4096 * scale);
@@ -4848,6 +4848,7 @@
   };
 
   SLCRenderer.prototype.renderFrame = function (nowMs) {
+    if (this.state.showStreetPhotos && !this.photoAtlasTex) this._initPhotoAtlas();
     const gl = this.gl, cam = this.camera, timeSec = (nowMs - this.startTime) * 0.001;
     const dt = Math.min(0.08, Math.max(0.001, (nowMs - (this._prevFrameMs || nowMs)) * 0.001));
     this._prevFrameMs = nowMs;
