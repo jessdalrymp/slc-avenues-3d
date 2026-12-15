@@ -122,6 +122,19 @@
     var startCount = buildings.length;
 
     function pushDetailPart(opts) {
+      // Apply the same local transform as the walls and roof.
+      var owner = opts.houseId != null && Geo.BOOK_HOUSES[opts.houseId];
+      var fit = owner && owner.footprint;
+      if (fit && fit.east && fit.north) {
+        opts.east = owner.east + (opts.east-fit.east.center)*fit.east.scale;
+        opts.north = owner.north + (opts.north-fit.north.center)*fit.north.scale;
+        opts.w *= fit.east.scale;
+        opts.d *= fit.north.scale;
+        if (owner.addr === '326 K Street' && opts.east < owner.east-0.15) {
+          opts.north += 0.07;
+          opts.east -= 0.005;
+        }
+      }
       var baseY = opts.baseY !== undefined ? opts.baseY : Geo.getTerrainY(opts.east, opts.north);
       buildings.push({
         east: opts.east,
