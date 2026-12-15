@@ -3670,8 +3670,17 @@
         y1 = baseY + 0.075 + h + (bh.roof === 5 ? 0.01 : Math.min(0.145, roofH * 0.52));
       }
 
-      const cx = bh.east + fx * frontOffset;
-      const cn = bh.north + fn * frontOffset;
+      let cx = bh.east + fx * frontOffset;
+      let cn = bh.north + fn * frontOffset;
+      const fit = bh.footprint;
+      if (fit && fit.east && fit.north) {
+        cx = bh.east + (cx-fit.east.center)*fit.east.scale;
+        cn = bh.north + (cn-fit.north.center)*fit.north.scale;
+        panelW *= fx ? fit.north.scale : fit.east.scale;
+        if (bh.addr === '326 K Street') {
+          cx=bh.east-0.182; cn=bh.north+0.07; panelW=0.39;
+        }
+      }
       const cz = -cn;
       const hw = panelW * 0.5;
 
