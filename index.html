@@ -38,7 +38,20 @@ header h1 {font-size:18px!important}
 }
 @media(max-width:380px){#actions>button,#actions summary{font-size:10px;padding:0 3px}}
 </style>
-</head>
+<style>
+#blockGuide{margin:auto;width:min(94vw,700px);max-height:94dvh;background:#faf6ec;color:#183a3b;border:0;border-radius:14px;padding:16px;overflow:auto;font:14px/1.4 system-ui}
+#blockGuide::backdrop{background:#0b2027b5}
+#blockGuide h2{font:600 25px Georgia,serif;margin:0 0 4px}
+#blockGuide button{background:#184748;color:white;border-radius:7px;min-height:36px;padding:6px 12px}
+#blockGuide button:focus-visible,#blockGuide select:focus-visible{outline:3px solid #cf6527}
+#blockGuide svg{width:100%;height:min(55dvh,85vw);display:block;margin:6px auto;background:#f1ebdd;border-radius:8px}
+#blockGuide .house{cursor:pointer;fill:#27665f;stroke:#194d49;stroke-width:1}
+#blockGuide .house:hover,#blockGuide .chosen{fill:#ad461d;stroke:#722d10;stroke-width:3}
+#blockGuide select{background:white;border:1px solid #748783;border-radius:6px;padding:7px;color:#153337;min-width:0;flex:1}
+#blockGuide a,.blockRef{text-decoration:underline;text-underline-offset:3px}
+#blockGuide small{font-size:11px;display:block;margin-top:8px}
+.blockRef{display:inline-block;margin:5px 10px 3px 0;color:var(--primary);font-size:12px}
+</style></head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen flex flex-col select-none">
 
   <!-- Full-Bleed Photorealistic 3D WebGL Viewport + Spatial 3D Glass HUD -->
@@ -69,6 +82,7 @@ header h1 {font-size:18px!important}
       <div id="actions" class="flex items-center gap-1.5 text-xs">
         <button type="button" id="findHome" class="btn-3d rounded-md px-3 font-bold">Find a home</button>
         <details id="mapSettings"><summary class="btn-3d rounded-md px-3">Map options</summary><div>
+        <button id="blockOpen" class="btn-3d rounded-md w-full mb-3">Explore K Street · 5th to 7th</button>
         <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
           <span class="hidden sm:inline">View</span>
           <select id="cameraPresetSelect" class="btn-3d px-2 py-1 rounded-md text-[var(--foreground)] text-xs cursor-pointer">
@@ -560,13 +574,22 @@ header h1 {font-size:18px!important}
     </footer>
   </main>
 
+  <dialog id="blockGuide" aria-labelledby="blockTitle">
+    <button id="blockClose" style="float:right">Close</button>
+    <h2 id="blockTitle">K Street &amp; Sixth</h2>
+    <p>Choose a teal home to read its history. Gray outlines show neighboring buildings.</p>
+    <svg id="blockDrawing" viewBox="-32 -36 889 897" aria-label="Modern building outlines between J and L Streets, north up"></svg>
+    <div style="display:flex;gap:7px"><select id="blockAddress" aria-label="Historic home"></select><button id="blockVisit">View in 3D</button></div>
+    <p id="blockStory" aria-live="polite" style="margin-top:7px"></p>
+    <small>Modern outlines, rounded to the map grid. Historical shapes may differ. <a href="https://gis.utah.gov/products/sgid/location/building-footprints/" target="_blank" rel="noopener">Utah SGID</a> · Microsoft · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
+  </dialog>
   <script src="src/photos.js"></script>
   <script src="src/photo_palettes.js"></script>
   <script src="src/blender_baked_assets.js"></script>
-  <script src="src/geography.js?v=address1"></script>
+  <script src="src/geography.js?v=block27"></script>
   <script src="src/blender_meshes.js"></script>
   <script src="src/renderer.js?v=walk3"></script>
-  <script src="src/ui.js?v=address1"></script>
+  <script src="src/ui.js?v=block27"></script>
 <script>
 const optionsPanel = document.getElementById('mapSettings');
 document.addEventListener('pointerdown', e => {
