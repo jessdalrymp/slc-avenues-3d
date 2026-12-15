@@ -985,6 +985,7 @@
             setYear(bh.yr, true);
           }
           renderer.focusHouse(bh);
+          if (bh.footprint) renderer.flyTo({pitch:0.58,distance:bh.stories>=2?3.25:2.55});
           renderSelectedHouseCard();
           renderHouseList();
           openBuildingPopup({ kind: 'house', item: bh });
@@ -1005,7 +1006,7 @@
       const h = historic.find(b => b.addr===choose.value);
       if (!h) return;
       drawing.querySelectorAll('.house').forEach(el=>el.classList.toggle('chosen',Number(el.dataset.home)===h.id));
-      document.getElementById('blockStory').textContent = h.yr+' · '+h.style+' · '+h.desc.split(/(?<=\\.) /)[0];
+      document.getElementById('blockStory').textContent = h.yr+' · '+h.style+' · '+h.desc.split('. ')[0].replace(/[.]?$/,'.');
     }
     if (guide && Geo.blockPlan && historic.length) {
       const svg = (tag,props,label) => {
@@ -1031,7 +1032,7 @@
         title.textContent=addr;
         poly.appendChild(title);
         poly.addEventListener('click',()=>{choose.value=addr;selectBlockHome()});
-        svg('text',{x:(h.east-55.125)*100,y:825-(h.north-20.625)*100+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'white','pointer-events':'none'},String(parseInt(addr)));
+        svg('text',{x:(h.east-55.125)*100,y:825-(h.north-20.625)*100+5,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'white','pointer-events':'none'},String(parseInt(addr)));
       }
       for(const [i,x] of [0,412.5,825].entries()){
         const label={fill:'#3b5151','text-anchor':'middle','font-size':23,'font-weight':600};
