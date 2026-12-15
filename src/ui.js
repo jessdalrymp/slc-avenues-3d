@@ -875,15 +875,7 @@
           '</div>';
 
         btn.addEventListener('click', function () {
-          currentSelectedHouse = bh;
-          renderer.state.selectedHouseId = bh.id;
-          if (renderer.state.currentYear < bh.yr) {
-            setYear(bh.yr, true);
-          }
-          renderer.focusHouse(bh);
-          renderSelectedHouseCard();
-          renderHouseList();
-          openBuildingPopup({ kind: 'house', item: bh });
+          visitHome(bh);
         });
         elHouseList.appendChild(btn);
       }
@@ -983,11 +975,92 @@
       }
     });
 
+    function visitHome(bh) {
+      setPlaying(false);
+      if (isTourAutoWalking) setTourAutoWalk(false);
+      if (renderer.state.walkMode) renderer.exitWalkMode(false);
+          currentSelectedHouse = bh;
+          renderer.state.selectedHouseId = bh.id;
+          if (renderer.state.currentYear < bh.yr) {
+            setYear(bh.yr, true);
+          }
+          renderer.focusHouse(bh);
+          renderSelectedHouseCard();
+          renderHouseList();
+          openBuildingPopup({ kind: 'house', item: bh });
+    }
+    const guide = document.getElementById('blockGuide');
+    const choose = document.getElementById('blockAddress');
+    const drawing = document.getElementById('blockDrawing');
+    const historic = Geo.BOOK_HOUSES.filter(h => h.footprint).sort((a,b)=>a.street.localeCompare(b.street)||parseInt(a.addr)-parseInt(b.addr));
+    function showBlock(addr) {
+      setPlaying(false);
+      if (isTourAutoWalking) setTourAutoWalk(false);
+      document.getElementById('mapSettings').open = false;
+      choose.value = addr || '326 K Street';
+      selectBlockHome();
+      if (!guide.open) guide.showModal();
+    }
+    function selectBlockHome() {
+      const h = historic.find(b => b.addr===choose.value);
+      if (!h) return;
+      drawing.querySelectorAll('.house').forEach(el=>el.classList.toggle('chosen',Number(el.dataset.home)===h.id));
+      document.getElementById('blockStory').textContent = h.yr+' · '+h.style+' · '+h.desc.split(/(?<=\\.) /)[0];
+    }
+    if (guide && Geo.blockPlan && historic.length) {
+      const svg = (tag,props,label) => {
+        const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+        for(const key in props)node.setAttribute(key,props[key]);
+        if(label)node.textContent=label;
+        drawing.appendChild(node);
+        return node;
+      };
+      for(const h of historic) choose.add(new Option(h.addr+' · '+h.yr,h.addr));
+      for(const [i,x] of [0,412.5,825].entries()){
+        const road={stroke:'#fffdf8','stroke-width':42};
+        svg('line',{...road,x1:x,x2:x,y1:-25,y2:850});
+        svg('line',{...road,y1:x,y2:x,x1:-22,x2:847});
+      }
+      for(const [addr,ring] of Geo.blockPlan){
+        const h=historic.find(b=>b.addr===addr);
+        const poly=svg('polygon',{points:ring.map(([x,y])=>x+','+(825-y)).join(' '),fill:'#c3bdb0'});
+        if(!h)continue;
+        poly.dataset.home=h.id;
+        poly.setAttribute('class','house');
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+        title.textContent=addr;
+        poly.appendChild(title);
+        poly.addEventListener('click',()=>{choose.value=addr;selectBlockHome()});
+        svg('text',{x:(h.east-55.125)*100,y:825-(h.north-20.625)*100+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'white','pointer-events':'none'},String(parseInt(addr)));
+      }
+      for(const [i,x] of [0,412.5,825].entries()){
+        const label={fill:'#3b5151','text-anchor':'middle','font-size':23,'font-weight':600};
+        svg('text',{...label,x:412.5,y:x+8},['7th Avenue','6th Avenue','5th Avenue'][i]);
+        for (const y of [206,619])svg('text',{...label,transform:'translate('+x+' '+y+') rotate(-90)',y:8},'JKL'[i]+' Street');
+      }
+      choose.onchange=selectBlockHome;
+      document.getElementById('blockOpen').onclick=()=>showBlock();
+      document.getElementById('blockClose').onclick=()=>guide.close();
+      document.getElementById('blockVisit').onclick=()=>{
+        guide.close();
+        panelOpen=false;
+        syncPanelVisibility();
+        visitHome(historic.find(h=>h.addr===choose.value));
+      };
+      document.addEventListener('click',e=>{
+        const link=e.target.closest('[data-block-home]');
+        if(link)showBlock(Geo.BOOK_HOUSES[Number(link.dataset.blockHome)].addr);
+      });
+      if(location.hash==='#k-street')showBlock();
+    }
     function locationCaption(h) {
       const side = h.street === 'Canyon Road' ? '' :
         ({W:'East', E:'West', S:'North', N:'South'})[h.orient] + ' side of ' + h.street + ' · ';
       return '<div class="text-[11px] mt-1">' + side +
-        (h.estimatedLocation ? 'Estimated location' : 'Approximate placement from county address points') + '</div>';
+        (h.footprint ? 'Model fitted to a modern Utah building outline' : h.estimatedLocation ? 'Estimated location' : 'Approximate placement from county address points') + '</div>' +
+        (h.footprint ? '<button class="blockRef" data-block-home="'+h.id+'">Block map</button>' : '') +
+        '<a class="blockRef" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.addr+', Salt Lake City, UT 84103')+'">Google Maps</a>' +
+        '<a class="blockRef" target="_blank" rel="noopener" href="https://earth.google.com/web/search/'+encodeURIComponent(h.addr+', Salt Lake City, UT 84103')+'">Google Earth</a>';
     }
     function openBuildingPopup(payload) {
       if (!elHousePopup || !elPopupBody || !elPopupFooter || !payload) return;
