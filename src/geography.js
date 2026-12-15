@@ -2012,6 +2012,7 @@
           const lo = Math.min(...parts.map(p => p[axis]-p[dim]/2));
           const hi = Math.max(...parts.map(p => p[axis]+p[dim]/2));
           const scale = size / (hi-lo);
+          home.footprint[axis] = {scale,center:(lo+hi)/2};
           for (const part of parts) {
             part[axis] = home[axis]+(part[axis]-(lo+hi)/2)*scale;
             part[dim] *= scale;
